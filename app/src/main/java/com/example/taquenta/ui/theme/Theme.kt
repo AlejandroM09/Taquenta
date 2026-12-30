@@ -1,4 +1,4 @@
-package com.alejandro.taquenta.ui.theme
+package com.example.taquenta.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme

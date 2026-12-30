@@ -1,5 +1,9 @@
 package com.example.taquenta
 
+import com.example.taquenta.dominio.calcularTotal
+import com.example.taquenta.modelo.Producto
+import com.example.taquenta.modelo.Renglon
+import com.example.taquenta.modelo.Seccion
 import org.junit.Test
 
 import org.junit.Assert.*
@@ -11,7 +15,15 @@ import org.junit.Assert.*
  */
 class ExampleUnitTest {
     @Test
-    fun addition_isCorrect() {
-        assertEquals(4, 2 + 2)
+    fun mesaUno_debe170() {
+        val pastor = Producto("Pastor", 22, Seccion.TACOS)
+        val refresco = Producto("Refresco", 30, Seccion.BEBIDAS)
+
+        val pedido = listOf(
+            Renglon(pastor, 5),
+            Renglon(refresco, 2)
+        )
+
+        assertEquals(170, calcularTotal(pedido))
     }
 }
