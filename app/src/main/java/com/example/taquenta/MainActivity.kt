@@ -2,46 +2,45 @@ package com.example.taquenta
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.activity.viewModels
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.taquenta.ui.TaquentaViewModel
+import com.example.taquenta.ui.mesas.MesasScreen
+import com.example.taquenta.ui.pedido.PedidoScreen
 import com.example.taquenta.ui.theme.TaquentaTheme
 
 class MainActivity : ComponentActivity() {
+
+    private val viewModel: TaquentaViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             TaquentaTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+                val mesas by viewModel.mesas.collectAsState()
+                val mesaElegida by viewModel.mesaElegida.collectAsState()
+                val mesa = mesas.find { it.numero == mesaElegida }
+
+                if (mesa == null) {
+                    MesasScreen(mesas = mesas, onElegirMesa = { viewModel.elegirMesa(it) })
+                } else {
+                    // Botón atrás del teléfono: regresa a las mesas en vez de cerrar la app.
+                    BackHandler { viewModel.volverAMesas() }
+
+                    PedidoScreen(
+                        mesa = mesa,
+                        onAtras = { viewModel.volverAMesas() },
+                        onAgregar = { producto -> viewModel.agregarProducto(mesa.numero, producto) },
+                        onQuitar = { producto -> viewModel.quitarProducto(mesa.numero, producto) },
+                        onCobrar = { viewModel.cobrar(mesa.numero) }
                     )
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    TaquentaTheme {
-        Greeting("Android")
     }
 }
