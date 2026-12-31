@@ -16,6 +16,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -26,6 +30,7 @@ import com.example.taquenta.modelo.Mesa
 import com.example.taquenta.modelo.Producto
 import com.example.taquenta.modelo.Seccion
 import com.example.taquenta.modelo.menu
+import com.example.taquenta.ui.componentes.DialogoCobrar
 import com.example.taquenta.ui.componentes.FilaProducto
 import com.example.taquenta.ui.componentes.PanelNegro
 import com.example.taquenta.ui.theme.Beige
@@ -39,15 +44,16 @@ fun PedidoScreen(
     onQuitar: (Producto) -> Unit,
     onCobrar: () -> Unit
 ) {
+    val total = calcularTotal(mesa.pedido)
+    var mostrarDialogo by rememberSaveable { mutableStateOf(false) }
+
     Column(Modifier.fillMaxSize().background(Beige)) {
 
-        // 1. Encabezado
         Column(Modifier.statusBarsPadding().padding(horizontal = 20.dp)) {
             TextButton(onClick = onAtras) { Text("← Mesas", color = Cafe) }
             Text("Mesa ${mesa.numero}", fontSize = 32.sp, fontWeight = FontWeight.Bold)
         }
 
-        // 2. El menú, dividido en secciones
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp)
         ) {
@@ -71,8 +77,19 @@ fun PedidoScreen(
             }
         }
 
-        // 3. Panel negro con el total
-        PanelTotal(total = calcularTotal(mesa.pedido), onCobrar = onCobrar)
+        PanelTotal(total = total, onCobrar = { mostrarDialogo = true })
+    }
+
+    if (mostrarDialogo) {
+        DialogoCobrar(
+            numeroMesa = mesa.numero,
+            total = total,
+            onConfirmar = {
+                mostrarDialogo = false
+                onCobrar()
+            },
+            onCancelar = { mostrarDialogo = false }
+        )
     }
 }
 

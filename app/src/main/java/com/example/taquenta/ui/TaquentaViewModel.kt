@@ -13,13 +13,10 @@ import kotlinx.coroutines.flow.update
 
 class TaquentaViewModel : ViewModel() {
 
-    // Privado: solo el ViewModel puede cambiar las mesas.
     private val _mesas = MutableStateFlow((1..6).map { Mesa(numero = it) })
 
-    // Público: las pantallas solo pueden leerlas.
     val mesas: StateFlow<List<Mesa>> = _mesas.asStateFlow()
 
-    // Número de la mesa abierta. null = se muestra la pantalla de mesas.
     private val _mesaElegida = MutableStateFlow<Int?>(null)
     val mesaElegida: StateFlow<Int?> = _mesaElegida.asStateFlow()
 
@@ -43,7 +40,6 @@ class TaquentaViewModel : ViewModel() {
         cambiarPedido(numeroMesa) { emptyList() }
     }
 
-    // Cambia el pedido de una sola mesa y deja las demás igual.
     private fun cambiarPedido(numeroMesa: Int, cambio: (List<Renglon>) -> List<Renglon>) {
         _mesas.update { mesas ->
             mesas.map { mesa ->

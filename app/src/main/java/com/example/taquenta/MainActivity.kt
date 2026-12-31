@@ -29,7 +29,6 @@ class MainActivity : ComponentActivity() {
                 if (mesa == null) {
                     MesasScreen(mesas = mesas, onElegirMesa = { viewModel.elegirMesa(it) })
                 } else {
-                    // Botón atrás del teléfono: regresa a las mesas en vez de cerrar la app.
                     BackHandler { viewModel.volverAMesas() }
 
                     PedidoScreen(
@@ -37,7 +36,10 @@ class MainActivity : ComponentActivity() {
                         onAtras = { viewModel.volverAMesas() },
                         onAgregar = { producto -> viewModel.agregarProducto(mesa.numero, producto) },
                         onQuitar = { producto -> viewModel.quitarProducto(mesa.numero, producto) },
-                        onCobrar = { viewModel.cobrar(mesa.numero) }
+                        onCobrar = {
+                            viewModel.cobrar(mesa.numero)
+                            viewModel.volverAMesas()
+                        }
                     )
                 }
             }

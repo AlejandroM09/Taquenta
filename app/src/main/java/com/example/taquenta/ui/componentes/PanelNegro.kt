@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.taquenta.ui.theme.Negro
 
-// Panel inferior que comparten la pantalla de mesas y la de pedido.
 @Composable
 fun PanelNegro(contenido: @Composable () -> Unit) {
     Column(
