@@ -36,6 +36,10 @@ class MainActivity : ComponentActivity() {
                         onAtras = { viewModel.volverAMesas() },
                         onAgregar = { producto -> viewModel.agregarProducto(mesa.numero, producto) },
                         onQuitar = { producto -> viewModel.quitarProducto(mesa.numero, producto) },
+                        onConfirmarPedido = {
+                            viewModel.confirmarPedido(mesa.numero)
+                            viewModel.volverAMesas()
+                        },
                         onCobrar = {
                             viewModel.cobrar(mesa.numero)
                             viewModel.volverAMesas()

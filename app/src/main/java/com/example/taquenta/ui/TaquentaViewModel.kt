@@ -36,6 +36,14 @@ class TaquentaViewModel : ViewModel() {
         cambiarPedido(numeroMesa) { pedido -> quitar(pedido, producto) }
     }
 
+    fun confirmarPedido(numeroMesa: Int) {
+        _mesas.update { mesas ->
+            mesas.map { mesa ->
+                if (mesa.numero == numeroMesa) mesa.copy(confirmado = mesa.pedido.isNotEmpty()) else mesa
+            }
+        }
+    }
+
     fun cobrar(numeroMesa: Int) {
         cambiarPedido(numeroMesa) { emptyList() }
     }
@@ -43,7 +51,13 @@ class TaquentaViewModel : ViewModel() {
     private fun cambiarPedido(numeroMesa: Int, cambio: (List<Renglon>) -> List<Renglon>) {
         _mesas.update { mesas ->
             mesas.map { mesa ->
-                if (mesa.numero == numeroMesa) mesa.copy(pedido = cambio(mesa.pedido)) else mesa
+                if (mesa.numero == numeroMesa) {
+                    val pedido = cambio(mesa.pedido)
+                    // Si el pedido queda vacío, la mesa vuelve a empezar sin confirmar.
+                    mesa.copy(pedido = pedido, confirmado = mesa.confirmado && pedido.isNotEmpty())
+                } else {
+                    mesa
+                }
             }
         }
     }

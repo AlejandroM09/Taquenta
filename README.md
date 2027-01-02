@@ -7,6 +7,7 @@ App Android para meseros de taquerías: toma el pedido de cada mesa y calcula la
 - Muestra 6 mesas e indica cuáles están libres y cuánto debe cada una.
 - Suma lo que falta por cobrar entre todas las mesas.
 - Agrega y quita productos del pedido de una mesa, con el total siempre actualizado.
+- Al tomar la orden muestra un resumen del pedido para confirmarlo; después, al volver a la mesa, ya se puede cobrar.
 - Al cobrar pide confirmación, libera la mesa y regresa a la pantalla de mesas.
 
 ## Capturas

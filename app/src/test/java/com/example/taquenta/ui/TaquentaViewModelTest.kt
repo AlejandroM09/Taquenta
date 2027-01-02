@@ -4,6 +4,7 @@ import com.example.taquenta.modelo.Producto
 import com.example.taquenta.modelo.Renglon
 import com.example.taquenta.modelo.Seccion
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -46,6 +47,50 @@ class TaquentaViewModelTest {
 
         assertTrue(pedidoDe(1).isEmpty())
         assertEquals(listOf(Renglon(refresco, 1)), pedidoDe(2))
+    }
+
+    private fun estaConfirmada(numeroMesa: Int): Boolean =
+        viewModel.mesas.value.first { it.numero == numeroMesa }.confirmado
+
+    @Test
+    fun confirmarPedido_soloConfirmaEsaMesaYConservaElPedido() {
+        viewModel.agregarProducto(1, pastor)
+        viewModel.agregarProducto(2, refresco)
+
+        viewModel.confirmarPedido(1)
+
+        assertTrue(estaConfirmada(1))
+        assertFalse(estaConfirmada(2))
+        assertEquals(listOf(Renglon(pastor, 1)), pedidoDe(1))
+    }
+
+    @Test
+    fun confirmarPedidoVacio_noConfirmaLaMesa() {
+        viewModel.confirmarPedido(1)
+
+        assertFalse(estaConfirmada(1))
+    }
+
+    @Test
+    fun agregarDespuesDeConfirmar_sigueConfirmada() {
+        viewModel.agregarProducto(1, pastor)
+        viewModel.confirmarPedido(1)
+        viewModel.agregarProducto(1, refresco)
+
+        assertTrue(estaConfirmada(1))
+    }
+
+    @Test
+    fun cobrarOVaciarElPedido_quitaLaConfirmacion() {
+        viewModel.agregarProducto(1, pastor)
+        viewModel.confirmarPedido(1)
+        viewModel.cobrar(1)
+        assertFalse(estaConfirmada(1))
+
+        viewModel.agregarProducto(1, pastor)
+        viewModel.confirmarPedido(1)
+        viewModel.quitarProducto(1, pastor)
+        assertFalse(estaConfirmada(1))
     }
 
     @Test

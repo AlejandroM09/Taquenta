@@ -5,5 +5,3 @@ enum class Seccion{
 }
 
 data class Producto(val nombre: String,val precio:Int,val seccion: Seccion)
-
-

@@ -31,6 +31,7 @@ import com.example.taquenta.modelo.Producto
 import com.example.taquenta.modelo.Seccion
 import com.example.taquenta.modelo.menu
 import com.example.taquenta.ui.componentes.DialogoCobrar
+import com.example.taquenta.ui.componentes.DialogoConfirmarPedido
 import com.example.taquenta.ui.componentes.FilaProducto
 import com.example.taquenta.ui.componentes.PanelNegro
 import com.example.taquenta.ui.theme.Beige
@@ -42,6 +43,7 @@ fun PedidoScreen(
     onAtras: () -> Unit,
     onAgregar: (Producto) -> Unit,
     onQuitar: (Producto) -> Unit,
+    onConfirmarPedido: () -> Unit,
     onCobrar: () -> Unit
 ) {
     val total = calcularTotal(mesa.pedido)
@@ -77,31 +79,47 @@ fun PedidoScreen(
             }
         }
 
-        PanelTotal(total = total, onCobrar = { mostrarDialogo = true })
+        PanelTotal(
+            total = total,
+            textoBoton = if (mesa.confirmado) "Cobrar y liberar mesa" else "Tomar orden",
+            onClick = { mostrarDialogo = true }
+        )
     }
 
     if (mostrarDialogo) {
-        DialogoCobrar(
-            numeroMesa = mesa.numero,
-            total = total,
-            onConfirmar = {
-                mostrarDialogo = false
-                onCobrar()
-            },
-            onCancelar = { mostrarDialogo = false }
-        )
+        if (mesa.confirmado) {
+            DialogoCobrar(
+                numeroMesa = mesa.numero,
+                total = total,
+                onConfirmar = {
+                    mostrarDialogo = false
+                    onCobrar()
+                },
+                onCancelar = { mostrarDialogo = false }
+            )
+        } else {
+            DialogoConfirmarPedido(
+                numeroMesa = mesa.numero,
+                pedido = mesa.pedido,
+                onConfirmar = {
+                    mostrarDialogo = false
+                    onConfirmarPedido()
+                },
+                onCancelar = { mostrarDialogo = false }
+            )
+        }
     }
 }
 
 @Composable
-private fun PanelTotal(total: Int, onCobrar: () -> Unit) {
+private fun PanelTotal(total: Int, textoBoton: String, onClick: () -> Unit) {
     PanelNegro {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Total", Modifier.weight(1f), color = Beige, fontSize = 17.sp)
             Text("$$total", color = Beige, fontSize = 36.sp, fontWeight = FontWeight.Bold)
         }
         Button(
-            onClick = onCobrar,
+            onClick = onClick,
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             enabled = total > 0,
             shape = RoundedCornerShape(14.dp),
@@ -110,7 +128,7 @@ private fun PanelTotal(total: Int, onCobrar: () -> Unit) {
                 disabledContentColor = Beige
             )
         ) {
-            Text("Cobrar y liberar mesa", fontSize = 17.sp)
+            Text(textoBoton, fontSize = 17.sp)
         }
     }
 }
